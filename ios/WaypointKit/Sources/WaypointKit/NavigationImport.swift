@@ -9,6 +9,12 @@ public enum NavigationImport: Equatable, Sendable {
     public var title: String {
         switch self { case .point(_, let label): return label; case .search(let query): return query; case .link: return "Shared map link" }
     }
+    static func looksLikeCoordinates(_ text: String) -> Bool {
+        guard text.range(of: #"^[+\-0-9.]+\s*,"#, options: .regularExpression) != nil else { return false }
+        // Allow a house number followed by a street name, but keep ambiguous pairs like “50,bad” local.
+        return text.range(of: #"^[0-9]+\s*,\s*\p{L}[\p{L}\p{M}.'’\-]*\s+\p{L}"#, options: .regularExpression) == nil
+    }
+
     public static func parse(_ value: String) -> Self? {
         guard value.count <= 4096, let colon = value.firstIndex(of: ":") else { return nil }
         let scheme = String(value[..<colon])
@@ -35,7 +41,7 @@ public enum NavigationImport: Equatable, Sendable {
             let label = Range(match.range(at: 3), in: text).map { String(text[$0]).trimmingCharacters(in: .whitespacesAndNewlines) } ?? ""
             return .point(point, label: label.isEmpty ? "Dropped pin" : label)
         }
-        guard text.range(of: #"^[+\-0-9.]+\s*,"#, options: .regularExpression) == nil else { return nil }
+        guard !looksLikeCoordinates(text) else { return nil }
         return .search(text)
     }
 }
