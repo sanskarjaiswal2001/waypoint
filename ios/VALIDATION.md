@@ -16,6 +16,12 @@ GitHub's macOS runners check every change to the iPhone app. The [iOS workflow](
 
 The core and staging tests also run on Linux. All 78 staged map styles pass the official MapLibre style validator, which is run by hand as shown below.
 
+### Search and guidance regressions since 3.0.1
+
+Five additional core tests cover pasted destinations, provider calls, numbered street addresses and aliases, generated ramp prompts in both unit systems and road names that contain a direction. The 150 tests above describe the released preview.
+
+For a native check, paste a `geo:` URI with a leading space and verify that search waits for confirmation. On a synthetic route with no provider prompts, take a right exit onto Left Bank Road. Check the banner and listen for a right exit, not a left turn or a straight-ahead cue.
+
 ## What the simulator tests do
 
 - **Trip:** ask for permission, preview a made-up route, start it, take a wrong turn, get a new route, go to the background and arrive.
