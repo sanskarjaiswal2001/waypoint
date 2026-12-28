@@ -1,0 +1,52 @@
+name: Waypoint iOS preview (xtool)
+on:
+  push:
+    branches: [fix/ios-phone-parity]
+permissions:
+  contents: read
+jobs:
+  preview:
+    if: github.repository == 'sanskarjaiswal2001/waypoint'
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Select newest installed Xcode
+        run: |
+          xcode_app=$(find /Applications -maxdepth 1 -name 'Xcode_*.app' | sort -V | tail -n 1)
+          test -n "$xcode_app"
+          sudo xcode-select -s "$xcode_app/Contents/Developer"
+          xcodebuild -version
+          swift --version
+      - name: Check repository hygiene
+        run: python3 scripts/check_repo_hygiene.py
+      - name: Check version and release notes
+        run: python3 scripts/check_version.py
+      - name: Stage the shared data that core tests read
+        run: python3 scripts/prepare_ios.py --data-only
+      - name: Test search and routing adapters
+        run: swift test --package-path ios/WaypointKit
+      - name: Check iOS catalogue contract
+        run: python3 -m unittest discover -s scripts -p 'test_ios_*.py'
+      - name: Build unsigned Waypoint with xtool
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 https://github.com/xtool-org/xtool/releases/download/1.27.0/xtool.app.zip -o xtool.app.zip
+          echo 'cdb817bb7cb68dc625c077373ade66ba9e8b19bf42c511d82494a67de12091b3  xtool.app.zip' | shasum -a 256 -c -
+          ditto -x -k xtool.app.zip "$RUNNER_TEMP"
+          python3 scripts/prepare_ios.py
+          (cd ios && XTL_CLI=1 "$RUNNER_TEMP/xtool.app/Contents/MacOS/xtool" dev build --configuration release)
+          python3 scripts/package_ios.py ios/xtool/Waypoint.app ios/build/release
+      - name: Verify packaged world and font coverage
+        run: python3 scripts/verify_ios_package.py ios/build/release/Waypoint-iOS-unsigned.ipa
+      - name: Save unsigned IPA
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Waypoint-iOS-unsigned
+          path: |
+            ios/build/release/Waypoint-iOS-unsigned.ipa
+            ios/build/release/SHA256SUMS-iOS
+          if-no-files-found: error
+          retention-days: 14
