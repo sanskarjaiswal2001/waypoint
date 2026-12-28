@@ -2,6 +2,8 @@
 
 This record covers the iOS preview **3.0.1**. Android's results in [the existing validation record](../docs/validation.md) apply to Android. Nothing here was checked on a real iPhone unless it says so.
 
+Pending on iPhone: preview a route with large text and check the details and route choices remain reachable. Start guidance, pan, pinch and tilt in both orientations. The banner should stay put and follow should resume eight seconds after release.
+
 ## Automated checks
 
 GitHub's macOS runners check every change to the iPhone app. The [iOS workflow](https://github.com/the-geeky-couldron/waypoint/actions/workflows/ios.yml) keeps the result for each revision, and a version can be released only after all of these pass.

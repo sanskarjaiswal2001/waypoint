@@ -4,6 +4,8 @@ This comparison uses version **3.0.1** of both apps. The iPhone app has the phon
 
 The [README screenshots](../README.md#ios-port-work-in-progress) and the reported LiveContainer navigation result are from the earlier 0.2.0 preview. They do not verify 3.0.1.
 
+Portrait navigation leaves the map between the controls open to gestures. Only overflowing panels scroll. Destination details sit above the route actions, and speed appears once in the gauge.
+
 ## Phone features
 
 | Area | iOS implementation | Evidence and remaining work |
