@@ -261,16 +261,6 @@ struct ContentView: View {
     }
 }
 
-func maneuverSymbol(_ instruction: String) -> String {
-    let text = instruction.lowercased()
-    if text.contains("arriv") { return "flag.checkered" }
-    if text.contains("roundabout") || text.contains("rotary") { return "arrow.triangle.2.circlepath" }
-    if text.contains("uturn") || text.contains("u-turn") { return "arrow.uturn.down" }
-    if text.contains("left") { return "arrow.turn.up.left" }
-    if text.contains("right") { return "arrow.turn.up.right" }
-    return "arrow.up"
-}
-
 /// The posted limit as a round road sign. Its ring brightens while the driver is over it.
 private struct SpeedLimitSign: View {
     let limit: Int
