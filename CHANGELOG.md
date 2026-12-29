@@ -4,7 +4,12 @@ For the full notes and community acknowledgements, see the [Waypoint release pag
 
 ## Unreleased
 
+- Fixed the recorded Los Santos voice saying the wrong direction when a road name contains one, such as "left" for "Turn right onto Left Bank Road".
 - Updated the AndroidX Car App Library (`1.9.0-alpha04`), KSP (`2.3.16`), `@maplibre/maplibre-gl-style-spec` (`27.6.0`), the `org.json` test library (`20261213`), and the Gradle setup and Pages upload actions.
+
+### iPhone
+
+- Fixed the turn arrow following a word in the road name. "Continue onto Wright Street" showed a right turn.
 
 ## 3.0.1
 
