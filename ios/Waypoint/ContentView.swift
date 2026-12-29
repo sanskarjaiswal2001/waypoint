@@ -155,7 +155,11 @@ struct ContentView: View {
                 if let limit = model.speedLimit { SpeedLimitSign(limit: SpeedLimit.display(limit, imperial: model.imperial), over: model.overSpeedLimit) }
             }
             Spacer()
-            HStack { control("Map tilt", "view.3d") { model.tilted.toggle() }; control("Locate", "location.viewfinder", model.locate) }
+            HStack {
+                control("Map tilt", "view.3d") { model.tilted.toggle() }
+                control("Locate", "location.viewfinder", model.locate)
+                    .accessibilityAddTraits(model.followLocation ? .isSelected : [])
+            }
         }
     }
     @ViewBuilder private var notices: some View {

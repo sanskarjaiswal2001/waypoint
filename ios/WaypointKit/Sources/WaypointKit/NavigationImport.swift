@@ -10,9 +10,16 @@ public enum NavigationImport: Equatable, Sendable {
         switch self { case .point(_, let label): return label; case .search(let query): return query; case .link: return "Shared map link" }
     }
     static func looksLikeCoordinates(_ text: String) -> Bool {
-        guard text.range(of: #"^[+\-0-9.]+\s*,"#, options: .regularExpression) != nil else { return false }
-        // Allow a house number followed by a street name, but keep ambiguous pairs like “50,bad” local.
-        return text.range(of: #"^[0-9]+\s*,\s*\p{L}[\p{L}\p{M}.'’\-]*\s+\p{L}"#, options: .regularExpression) == nil
+        guard let comma = text.firstIndex(of: ",") else { return false }
+        let first = text[..<comma].trimmingCharacters(in: .whitespacesAndNewlines)
+        guard first.range(of: #"^[+\-0-9.]+$"#, options: .regularExpression) != nil else { return false }
+        // Signed or decimal latitudes and compact malformed pairs like “50,bad” stay local.
+        guard first.allSatisfy(\.isNumber) else { return true }
+        let second = text[text.index(after: comma)...]
+        if !second.contains(where: \.isWhitespace), !second.contains(",") { return true }
+        // Match the numeric longitude before any pin label, even while the label is incomplete.
+        let longitude = second.prefix { $0 != "(" }.trimmingCharacters(in: .whitespacesAndNewlines)
+        return longitude.allSatisfy { $0.isNumber || "+-.".contains($0) }
     }
 
     public static func parse(_ value: String) -> Self? {

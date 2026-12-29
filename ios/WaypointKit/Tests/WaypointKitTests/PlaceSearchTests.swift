@@ -43,7 +43,7 @@ final class PlaceSearchTests: XCTestCase {
         let calls = Calls()
         let provider: PlaceSearch.Provider = { _, _ in await calls.add(); return [] }
         let search = PlaceSearch(primary: provider, fallback: provider, aliases: SearchAliases(["example": "geo:51.5,-0.12"]))
-        for query in ["  geo:51.5,-0.12", "\t51.5,-0.12", "50,bad", "51.5,invalid", "91,0", "google.navigation:q=Example", "https://maps.app.goo.gl/example", "example"] {
+        for query in ["  geo:51.5,-0.12", "\t51.5,-0.12", "50,bad", "51.5,invalid", "50, -0.12 (Example)", "50, -0.12 (Ex", "50, 200", "91,0", "google.navigation:q=Example", "https://maps.app.goo.gl/example", "example"] {
             for expanded in [false, true] {
                 do {
                     _ = try await search.search(query, near: near, expanded: expanded)
@@ -56,18 +56,19 @@ final class PlaceSearchTests: XCTestCase {
     }
 
     func testNumberedStreetAddressesReachSearchDirectlyAndThroughAliases() async throws {
-        let address = "12, Baker Street"
-        XCTAssertFalse(NavigationSharing.isDestinationInput(address))
-        XCTAssertEqual(NavigationSharing.parseText(address), .search(address))
-        for query in [address, "library"] {
-            let calls = Calls()
-            let search = PlaceSearch(primary: { value, _ in
-                if value == address { await calls.add() }
-                return []
-            }, aliases: SearchAliases(["library": address]))
-            _ = try await search.search(query, near: near)
-            let count = await calls.count
-            XCTAssertGreaterThan(count, 0)
+        for address in ["12, Baker Street", "75001, Paris", "5, Hauptstrasse, Berlin", "10, 5th Avenue"] {
+            XCTAssertFalse(NavigationSharing.isDestinationInput(address))
+            XCTAssertEqual(NavigationSharing.parseText(address), .search(address))
+            for query in [address, "library"] {
+                let calls = Calls()
+                let search = PlaceSearch(primary: { value, _ in
+                    if value == address { await calls.add() }
+                    return []
+                }, aliases: SearchAliases(["library": address]))
+                _ = try await search.search(query, near: near)
+                let count = await calls.count
+                XCTAssertGreaterThan(count, 0)
+            }
         }
     }
 

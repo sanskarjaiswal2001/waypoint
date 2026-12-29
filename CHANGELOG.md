@@ -9,6 +9,7 @@ For the full notes and community acknowledgements, see the [Waypoint release pag
 
 ### iPhone
 
+- Restored map gestures during portrait navigation, kept pasted coordinates and links out of automatic place search, and fixed searches for addresses such as "10, 5th Avenue". Ramp and exit directions now work when the router omits instructions.
 - Fixed the turn arrow following a word in the road name. "Continue onto Wright Street" showed a right turn.
 
 ## 3.0.1

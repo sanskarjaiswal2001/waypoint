@@ -26,6 +26,7 @@ For a native check, paste a `geo:` URI with a leading space and verify that sear
 
 ## What the simulator tests do
 
+- **Portrait map:** drag the map during guidance, verify following stays paused through a new GPS fix, then tap Locate before the eight-second timeout.
 - **Trip:** ask for permission, preview a made-up route, start it, take a wrong turn, get a new route, go to the background and arrive.
 - **Other routes and transit:** choose another route on the map and plan a made-up bus trip.
 - **Offline maps:** save a small area, turn off the app's connection, then find a saved place.
